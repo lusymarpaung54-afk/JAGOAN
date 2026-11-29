@@ -1,0 +1,6 @@
+{
+  "name": "Bank Soal Kurikulum Indonesia",
+  "description": "Aplikasi latihan soal, simulasi kuis, dan manajemen bank soal interaktif untuk 11 mata pelajaran Kurikulum Indonesia (SD, SMP, SMA/SMK).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

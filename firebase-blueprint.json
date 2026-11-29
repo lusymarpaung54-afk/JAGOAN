@@ -1,0 +1,160 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil akun pengguna (Guru, Pengelola Sekolah, atau Siswa) yang tersimpan privat untuk pemilik akun.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 150 },
+        "role": { "type": "string", "enum": ["guru", "admin_sekolah", "siswa"] },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "schoolName": { "type": "string", "maxLength": 150 },
+        "nip": { "type": "string", "maxLength": 40 },
+        "subjectSpecialty": { "type": "string", "maxLength": 80 },
+        "bio": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "School": {
+      "title": "School",
+      "description": "Data sekolah terdaftar dalam Ruang Sekolah.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "npsn": { "type": "string", "minLength": 4, "maxLength": 20, "pattern": "^[a-zA-Z0-9\\-]+$" },
+        "name": { "type": "string", "minLength": 3, "maxLength": 150 },
+        "level": { "type": "string", "enum": ["SD", "SMP", "SMA/SMK", "Madrasah/Umum"] },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "province": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 250 },
+        "principalName": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 600 },
+        "joinCode": { "type": "string", "minLength": 4, "maxLength": 20, "pattern": "^[A-Z0-9\\-]+$" },
+        "status": { "type": "string", "enum": ["active"] },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "npsn", "name", "level", "city", "province", "joinCode", "status", "ownerUid", "ownerName", "createdAt", "updatedAt"]
+    },
+    "SchoolTeacher": {
+      "title": "SchoolTeacher",
+      "description": "Kartu profil publik non-PII guru yang bergabung di sebuah sekolah.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "subjectSpecialty": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "levelFocus": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 80 },
+        "bio": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["active"] },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "schoolId", "displayName", "subjectSpecialty", "status", "joinedAt"]
+    },
+    "TeacherQuestion": {
+      "title": "TeacherQuestion",
+      "description": "Soal yang dibuat guru melalui Ruang Guru dan dibagikan ke bank soal sekolah/publik.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "schoolName": { "type": "string", "maxLength": 150 },
+        "subjectId": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "subTopic": { "type": "string", "maxLength": 80 },
+        "level": { "type": "string", "enum": ["SD", "SMP", "SMA/SMK"] },
+        "difficulty": { "type": "string", "enum": ["Mudah", "Sedang", "Sulit"] },
+        "type": { "type": "string", "enum": ["pilihan-ganda", "benar-salah", "isian"] },
+        "topic": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "prompt": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "options": { "type": "array" },
+        "correctAnswer": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "acceptedAnswers": { "type": "array" },
+        "explanation": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "visibility": { "type": "string", "enum": ["publik", "privat"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorUid", "authorName", "subjectId", "level", "difficulty", "type", "topic", "prompt", "correctAnswer", "explanation", "visibility", "createdAt", "updatedAt"]
+    },
+    "ExamPackage": {
+      "title": "ExamPackage",
+      "description": "Paket ujian/kuis buatan guru lengkap dengan kode akses.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "schoolName": { "type": "string", "maxLength": 150 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 150 },
+        "description": { "type": "string", "maxLength": 500 },
+        "subjectId": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "level": { "type": "string", "enum": ["SD", "SMP", "SMA/SMK"] },
+        "accessCode": { "type": "string", "minLength": 3, "maxLength": 20, "pattern": "^[A-Z0-9\\-]+$" },
+        "durationMinutes": { "type": "number" },
+        "questionIds": { "type": "array" },
+        "visibility": { "type": "string", "enum": ["publik", "privat"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorUid", "authorName", "title", "subjectId", "level", "accessCode", "durationMinutes", "questionIds", "visibility", "createdAt", "updatedAt"]
+    },
+    "TeacherNote": {
+      "title": "TeacherNote",
+      "description": "Materi ajar, modul/RPP ringkas, tips mengajar, atau pengumuman sekolah dari guru.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "schoolName": { "type": "string", "maxLength": 150 },
+        "subjectId": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "level": { "type": "string", "enum": ["SD", "SMP", "SMA/SMK"] },
+        "category": { "type": "string", "enum": ["Materi Ajar", "RPP & Modul", "Pengumuman Sekolah", "Tips Mengajar"] },
+        "title": { "type": "string", "minLength": 3, "maxLength": 150 },
+        "content": { "type": "string", "minLength": 5, "maxLength": 3000 },
+        "visibility": { "type": "string", "enum": ["publik", "privat"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorUid", "authorName", "subjectId", "level", "category", "title", "content", "visibility", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil privat pengguna (hanya pemilik akun yang dapat membaca/menulis)."
+    },
+    "/schools/{schoolId}": {
+      "schema": { "$ref": "#/entities/School" },
+      "description": "Direktori sekolah terdaftar."
+    },
+    "/schools/{schoolId}/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/SchoolTeacher" },
+      "description": "Daftar guru yang tergabung pada suatu sekolah (non-PII)."
+    },
+    "/teacherQuestions/{questionId}": {
+      "schema": { "$ref": "#/entities/TeacherQuestion" },
+      "description": "Koleksi soal buatan guru yang tersimpan di Firestore."
+    },
+    "/examPackages/{packageId}": {
+      "schema": { "$ref": "#/entities/ExamPackage" },
+      "description": "Paket kuis/ujian yang dirakit oleh guru."
+    },
+    "/teacherNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/TeacherNote" },
+      "description": "Materi ajar, modul, dan pengumuman guru/sekolah."
+    }
+  }
+}
