@@ -24,6 +24,42 @@
   </head>
   <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-sky-500/20 selection:text-sky-700 dark:selection:text-sky-300">
     <div id="root"></div>
+    <script>
+      (function () {
+        function escapeHtml(str) {
+          return String(str).replace(/[&<>"']/g, function (ch) {
+            return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+          });
+        }
+        function showBootFallback(detail) {
+          var root = document.getElementById('root');
+          if (!root || root.childElementCount > 0) return;
+          root.innerHTML =
+            '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;background:#f8fafc;color:#0f172a">' +
+            '<div style="max-width:480px;width:100%;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:24px">' +
+            '<h1 style="margin:0 0 8px;font-size:18px;font-weight:700">Aplikasi Gagal Dimuat</h1>' +
+            '<p style="margin:0 0 12px;font-size:14px;color:#475569;line-height:1.5">' +
+            'Jika Anda membuka ini dari GitHub Pages, pastikan Settings &rarr; Pages &rarr; Source diatur ke <strong>GitHub Actions</strong> (hasil build Vite) dan bukan branch mentah.' +
+            '</p>' +
+            (detail ? '<pre style="margin:0;padding:10px;background:#f1f5f9;border-radius:8px;font-size:12px;overflow:auto;color:#b91c1c">' + escapeHtml(detail) + '</pre>' : '') +
+            '</div></div>';
+        }
+        window.addEventListener('error', function (e) {
+          if (e && e.target && e.target.tagName === 'SCRIPT') {
+            showBootFallback('Gagal memuat skrip: ' + (e.target.src || 'module'));
+          } else if (e && e.message) {
+            showBootFallback(e.message);
+          }
+        }, true);
+        window.addEventListener('unhandledrejection', function (e) {
+          var root = document.getElementById('root');
+          if (root && root.childElementCount === 0) {
+            var msg = e && e.reason ? (e.reason.message || String(e.reason)) : 'Promise rejected';
+            showBootFallback(msg);
+          }
+        });
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

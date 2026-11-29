@@ -43,6 +43,8 @@ interface SchoolRoomViewProps {
   teacherQuestions: Question[];
   examPackages: ExamPackageRecord[];
   teacherNotes: TeacherNoteRecord[];
+  authError?: string;
+  signingIn?: boolean;
   onSignIn: () => void;
   onStartExamPackage: (pkg: ExamPackageRecord) => void;
   onGoToTeacherRoom: () => void;
@@ -57,6 +59,8 @@ export function SchoolRoomView({
   teacherQuestions,
   examPackages,
   teacherNotes,
+  authError,
+  signingIn = false,
   onSignIn,
   onStartExamPackage,
   onGoToTeacherRoom,
@@ -306,6 +310,32 @@ export function SchoolRoomView({
     }
   };
 
+  const handleDeleteOwnedSchool = async (schoolId: string, schoolName: string) => {
+    try {
+      await deleteSchoolRecord(schoolId);
+      if (user && userProfile?.schoolId === schoolId) {
+        await createOrUpdateUserProfile(userProfile, {
+          uid: user.uid,
+          displayName: userProfile.displayName || user.displayName || 'Pengguna',
+          email: user.email || '',
+          role: userProfile.role,
+          schoolId: '',
+          schoolName: '',
+          nip: userProfile.nip,
+          subjectSpecialty: userProfile.subjectSpecialty,
+          bio: userProfile.bio,
+        });
+      }
+      setConfirmDeleteSchoolId(null);
+      if (selectedSchoolId === schoolId) {
+        setSelectedSchoolId(null);
+      }
+      setStatusNotice(`Sekolah "${schoolName}" berhasil dihapus.`);
+    } catch {
+      setFormError('Gagal menghapus sekolah. Pastikan Anda masuk dengan akun pembuat sekolah.');
+    }
+  };
+
   // ==================== DETAIL SCHOOL VIEW ====================
   if (selectedSchool) {
     const isOwner = Boolean(user && selectedSchool.ownerUid === user.uid);
@@ -345,11 +375,7 @@ export function SchoolRoomView({
                   <span className="text-rose-800 dark:text-rose-200">Hapus sekolah?</span>
                   <button
                     type="button"
-                    onClick={async () => {
-                      await deleteSchoolRecord(selectedSchool.id);
-                      setConfirmDeleteSchoolId(null);
-                      setSelectedSchoolId(null);
-                    }}
+                    onClick={() => handleDeleteOwnedSchool(selectedSchool.id, selectedSchool.name)}
                     className="font-semibold text-rose-700 dark:text-rose-300 hover:underline"
                   >
                     Ya
@@ -427,16 +453,23 @@ export function SchoolRoomView({
                 ) : (
                   <button
                     type="button"
+                    disabled={signingIn}
                     onClick={onSignIn}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white disabled:opacity-60"
                   >
                     <LogIn className="w-4 h-4" />
-                    <span>Masuk untuk Gabung Guru</span>
+                    <span>{signingIn ? 'Menghubungkan...' : 'Masuk untuk Gabung Guru'}</span>
                   </button>
                 )
               )}
             </div>
           </div>
+
+          {authError && !user && (
+            <div className="rounded-lg border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs sm:text-sm text-rose-800 dark:text-rose-200">
+              {authError}
+            </div>
+          )}
 
           {selectedSchool.address && (
             <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -801,15 +834,22 @@ export function SchoolRoomView({
           ) : (
             <button
               type="button"
+              disabled={signingIn}
               onClick={onSignIn}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
             >
               <LogIn className="w-4 h-4" />
-              <span>Masuk Google untuk Daftar Sekolah</span>
+              <span>{signingIn ? 'Menghubungkan...' : 'Masuk Google untuk Daftar Sekolah'}</span>
             </button>
           )}
         </div>
       </div>
+
+      {authError && !user && (
+        <div className="rounded-xl border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 p-4 text-sm text-rose-800 dark:text-rose-200">
+          {authError}
+        </div>
+      )}
 
       {statusNotice && (
         <div className="rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 p-4 flex items-center gap-2.5 text-sm text-emerald-900 dark:text-emerald-200">
@@ -947,18 +987,51 @@ export function SchoolRoomView({
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
                   <div className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                     {qCount} Soal · {pkgCount} Paket Ujian
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSchoolId(sch.id)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 transition-opacity"
-                  >
-                    <GraduationCap className="w-3.5 h-3.5" />
-                    <span>Buka Ruang Sekolah</span>
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {user && sch.ownerUid === user.uid && (
+                      confirmDeleteSchoolId === sch.id ? (
+                        <div className="inline-flex items-center gap-2 text-xs px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900">
+                          <span className="text-rose-800 dark:text-rose-200">Hapus?</span>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteOwnedSchool(sch.id, sch.name)}
+                            className="font-semibold text-rose-700 dark:text-rose-300 hover:underline"
+                          >
+                            Ya
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteSchoolId(null)}
+                            className="text-slate-500"
+                          >
+                            Batal
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteSchoolId(sch.id)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-rose-200 dark:border-rose-900/70 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                          title="Hapus sekolah ini"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Hapus</span>
+                        </button>
+                      )
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSchoolId(sch.id)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 transition-opacity"
+                    >
+                      <GraduationCap className="w-3.5 h-3.5" />
+                      <span>Buka Ruang Sekolah</span>
+                    </button>
+                  </div>
                 </div>
               </article>
             );

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
+import { HelpCircle } from 'lucide-react';
 import { AddQuestionView } from './components/AddQuestionView';
 import { FilterToolbar } from './components/FilterToolbar';
 import { Header } from './components/Header';
@@ -9,6 +10,7 @@ import { SchoolRoomView } from './components/SchoolRoomView';
 import { StatsView } from './components/StatsView';
 import { SubjectSidebar } from './components/SubjectSidebar';
 import { TeacherRoomView } from './components/TeacherRoomView';
+import { UserGuideModal } from './components/UserGuideModal';
 import { SAMPLE_QUESTIONS } from './data/sampleQuestions';
 import { getSubjectById } from './data/subjects';
 import { auth, googleProvider } from './firebase';
@@ -39,10 +41,12 @@ import {
   clearProgress,
   getAllReligionSubTopics,
   loadCustomQuestions,
+  loadGuideSeen,
   loadProgress,
   loadReligionConfig,
   loadTheme,
   saveCustomQuestions,
+  saveGuideSeen,
   saveProgress,
   saveReligionConfig,
   saveTheme,
@@ -75,6 +79,13 @@ export default function App() {
   const [teacherNotes, setTeacherNotes] = useState<TeacherNoteRecord[]>([]);
   const [activeExamPackage, setActiveExamPackage] = useState<ExamPackageRecord | null>(null);
   const [authError, setAuthError] = useState<string>('');
+  const [signingIn, setSigningIn] = useState<boolean>(false);
+  const [guideOpen, setGuideOpen] = useState<boolean>(() => !loadGuideSeen());
+
+  const handleCloseGuide = () => {
+    setGuideOpen(false);
+    saveGuideSeen(true);
+  };
 
   useEffect(() => {
     const root = document.documentElement;
@@ -132,10 +143,40 @@ export default function App() {
 
   const handleSignIn = async () => {
     setAuthError('');
+    setSigningIn(true);
     try {
       await signInWithPopup(auth, googleProvider);
-    } catch {
-      setAuthError('Gagal masuk dengan akun Google. Pastikan pop-up peramban diizinkan.');
+    } catch (err: unknown) {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code)
+          : '';
+      const host = typeof window !== 'undefined' ? window.location.hostname : '';
+
+      if (code === 'auth/unauthorized-domain') {
+        setAuthError(
+          `Domain "${host}" belum diizinkan untuk login Google. Buka Firebase Console (project: evocative-datum-9drm3) → Authentication → Settings → Authorized domains → Add domain, lalu tambahkan "${host}".`
+        );
+      } else if (code === 'auth/popup-blocked') {
+        setAuthError(
+          'Pop-up login Google diblokir oleh peramban. Izinkan pop-up untuk situs ini lalu klik Masuk dengan Google lagi.'
+        );
+      } else if (code === 'auth/operation-not-allowed') {
+        setAuthError(
+          'Metode masuk Google belum diaktifkan di Firebase Console → Authentication → Sign-in method.'
+        );
+      } else if (
+        code === 'auth/popup-closed-by-user' ||
+        code === 'auth/cancelled-popup-request'
+      ) {
+        setAuthError('Jendela login Google ditutup sebelum proses selesai. Silakan coba lagi.');
+      } else {
+        setAuthError(
+          `Gagal masuk dengan akun Google${code ? ` (${code})` : ''}. Pastikan koneksi internet stabil dan pop-up diizinkan.`
+        );
+      }
+    } finally {
+      setSigningIn(false);
     }
   };
 
@@ -440,6 +481,8 @@ export default function App() {
                 examPackages={examPackages}
                 teacherNotes={teacherNotes}
                 religionSubTopics={religionSubTopics}
+                authError={authError}
+                signingIn={signingIn}
                 onSignIn={handleSignIn}
                 onSignOut={handleSignOut}
                 onStartExamPackage={handleStartExamPackage}
@@ -455,6 +498,8 @@ export default function App() {
                 teacherQuestions={teacherQuestions}
                 examPackages={examPackages}
                 teacherNotes={teacherNotes}
+                authError={authError}
+                signingIn={signingIn}
                 onSignIn={handleSignIn}
                 onStartExamPackage={handleStartExamPackage}
                 onGoToTeacherRoom={() => handleSelectMode('guru')}
@@ -496,9 +541,28 @@ export default function App() {
       <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
           <span>Bank Soal Kurikulum Indonesia · 11 Mata Pelajaran (SD, SMP, SMA/SMK)</span>
-          <span>Ruang Guru &amp; Ruang Sekolah tersinkronisasi aman di Cloud Firestore.</span>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <span>Ruang Guru &amp; Ruang Sekolah tersinkronisasi aman di Cloud Firestore.</span>
+            <button
+              type="button"
+              onClick={() => setGuideOpen(true)}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition-colors"
+            >
+              <HelpCircle className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+              <span>Panduan</span>
+            </button>
+          </div>
         </div>
       </footer>
+
+      <UserGuideModal
+        isOpen={guideOpen}
+        onClose={handleCloseGuide}
+        onNavigateMode={(mode) => {
+          handleCloseGuide();
+          handleSelectMode(mode);
+        }}
+      />
     </div>
   );
 }

@@ -47,6 +47,8 @@ interface TeacherRoomViewProps {
   examPackages: ExamPackageRecord[];
   teacherNotes: TeacherNoteRecord[];
   religionSubTopics: string[];
+  authError?: string;
+  signingIn?: boolean;
   onSignIn: () => void;
   onSignOut: () => void;
   onStartExamPackage: (pkg: ExamPackageRecord) => void;
@@ -72,6 +74,8 @@ export function TeacherRoomView({
   examPackages,
   teacherNotes,
   religionSubTopics,
+  authError,
+  signingIn = false,
   onSignIn,
   onSignOut,
   onStartExamPackage,
@@ -413,11 +417,12 @@ export function TeacherRoomView({
           ) : (
             <button
               type="button"
+              disabled={signingIn}
               onClick={onSignIn}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-slate-950"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-slate-950 disabled:opacity-60"
             >
               <LogIn className="w-4 h-4" />
-              <span>Masuk dengan Google</span>
+              <span>{signingIn ? 'Menghubungkan...' : 'Masuk dengan Google'}</span>
             </button>
           )}
         </div>
@@ -453,23 +458,31 @@ export function TeacherRoomView({
           </button>
         </div>
       ) : (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-              Masuk untuk membuat soal, paket ujian, dan materi guru
-            </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
-              Tanpa masuk, Anda tetap dapat mengerjakan paket ujian publik dan membaca materi ajar guru di bawah ini.
-            </p>
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+                Masuk untuk membuat soal, paket ujian, dan materi guru
+              </h2>
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                Tanpa masuk, Anda tetap dapat mengerjakan paket ujian publik dan membaca materi ajar guru di bawah ini.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={signingIn}
+              onClick={onSignIn}
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white shrink-0 disabled:opacity-60"
+            >
+              <LogIn className="w-4 h-4" />
+              <span>{signingIn ? 'Menghubungkan...' : 'Masuk Google'}</span>
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onSignIn}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white shrink-0"
-          >
-            <LogIn className="w-4 h-4" />
-            <span>Masuk Google</span>
-          </button>
+          {authError && (
+            <div className="rounded-lg border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs sm:text-sm text-rose-800 dark:text-rose-200">
+              {authError}
+            </div>
+          )}
         </div>
       )}
 

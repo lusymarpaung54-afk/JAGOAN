@@ -6,6 +6,7 @@ const KEYS = {
   PROGRESS: 'bski_progress_v1',
   RELIGION_CONFIG: 'bski_religion_config_v1',
   THEME: 'bski_theme_v1',
+  GUIDE_SEEN: 'bski_guide_seen_v1',
 };
 
 const EMPTY_PROGRESS: UserProgress = {
@@ -128,4 +129,20 @@ export function checkAnswer(question: Question, userAnswer: string): boolean {
   }
 
   return question.correctAnswer.trim().toLowerCase() === normalizedInput;
+}
+
+export function loadGuideSeen(): boolean {
+  try {
+    return localStorage.getItem(KEYS.GUIDE_SEEN) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function saveGuideSeen(seen: boolean): void {
+  try {
+    localStorage.setItem(KEYS.GUIDE_SEEN, seen ? '1' : '0');
+  } catch {
+    // Ignore storage errors
+  }
 }
